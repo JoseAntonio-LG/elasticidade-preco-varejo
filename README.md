@@ -35,7 +35,7 @@ Camadas 2 e 3 são cuttable nessa ordem se o cronograma apertar.
 
 ![Elasticidade-preço da demanda por categoria](outputs/elasticidade_por_categoria.png)
 
-## Tradução [empresa] (pass-through → MDR)
+## Pass-through → MDR
 
 O gráfico mede elasticidade-preço da demanda do **consumidor final**, não
 a reação direta do lojista a MDR. MDR entra na leitura via **pass-through**:
@@ -45,9 +45,9 @@ Pricing reajustar MDR sem corroer volume.
 
 | Classificação | Critério | Leitura para MDR (via pass-through) |
 |---|---|---|
-| **tolerante** | `\|β\| < 0,5` | Demanda pouco elástica → pass-through quase integral; lojista repassa MDR ao preço sem perder volume; espaço para Pricing avaliar reajuste. |
-| **neutra** | `0,5 ≤ \|β\| ≤ 1,5` | Pass-through parcial; sem sinal claro a favor ou contra reajuste de MDR; manter taxa atual e monitorar. |
-| **resistente** | `\|β\| > 1,5` | Pass-through restrito; repasse de MDR derruba volume rapidamente; recomendação para Pricing manter ou recuar. |
+| **tolerante** | `|β| < 0,5` | Demanda pouco elástica → pass-through quase integral; lojista repassa MDR ao preço sem perder volume; espaço para Pricing avaliar reajuste. |
+| **neutra** | `0,5 ≤ |β| ≤ 1,5` | Pass-through parcial; sem sinal claro a favor ou contra reajuste de MDR; manter taxa atual e monitorar. |
+| **resistente** | `|β| > 1,5` | Pass-through restrito; repasse de MDR derruba volume rapidamente; recomendação para Pricing manter ou recuar. |
 
 A classificação é renderizada por lojista em `classificador/recomendacoes.csv`.
 
