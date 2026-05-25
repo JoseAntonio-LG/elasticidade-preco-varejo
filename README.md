@@ -1,132 +1,114 @@
 # Sensibilidade do varejo brasileiro — elasticidade-preço por categoria
 
-Estimativa de elasticidade-preço da demanda por categoria do varejo brasileiro,
-com tradução para a decisão de **MDR** (Merchant Discount Rate) via
-*pass-through*. Três camadas: **(1)** econometria, **(2)** classificador de
-lojista via LLM, **(3)** retreino mensal automático com alerta de drift.
+Estimativa econométrica de **elasticidade-preço da demanda** por categoria
+do varejo brasileiro (PMC × IPCA do IBGE), traduzida em
+**recomendação operacional de MDR** (Merchant Discount Rate) por lojista
+via pass-through. Três camadas: econometria → classificador LLM →
+retreino automatizado com alerta de drift estruturado. Tudo executável
+em **menos de 3 minutos** em CI.
 
-## Tradução [empresa] (pass-through → MDR)
+## Arquitetura — três camadas
 
-O gráfico abaixo mede **elasticidade-preço da demanda do consumidor final** por
-categoria, não a reação direta do lojista a MDR. MDR entra na leitura via
-**pass-through**: quanto mais elástica a demanda da categoria, menor o repasse
-viável do custo do lojista ao preço de prateleira e, portanto, menor a margem
-para Pricing reajustar MDR sem corroer volume.
+```
+Camada 1 — ANÁLISE (econometria)
+  PMC IBGE (SIDRA 8883) + IPCA IBGE (SIDRA 7060)
+  → OLS log-log com tendência + sazonalidade mensal (statsmodels)
+  → β por categoria com EP e IC 95% — saída em classificador/elasticidades.json
+
+Camada 2 — IA (decisão operacional)
+  nome do lojista (classificador/lojistas_amostra.csv)
+  → Claude Haiku 4.5 com forced tool use (classify_merchant, temperature=0)
+  → categoria inferida × β → recomendação de MDR
+  Saída em classificador/recomendacoes.csv (sep ;, decimal ,)
+
+Camada 3 — AUTOMAÇÃO (MLOps)
+  GitHub Action (workflow_dispatch) → re-roda Camadas 1 e 2
+  → compara β atual vs. snapshot anterior em historico.json
+  → se |Δβ / β_prev| > 15%, abre issue rotulada drift com hipótese
+    estruturada via Haiku 4.5 (forced tool use, schema em contracts/)
+```
+
+Camada 1 é inegociável (estatística aplicada com inferência reportada);
+Camadas 2 e 3 são cuttable nessa ordem se o cronograma apertar.
+
+## Resultado — elasticidade-preço por categoria
 
 ![Elasticidade-preço da demanda por categoria](outputs/elasticidade_por_categoria.png)
 
-A classificação aplica esse raciocínio aos thresholds (especificação com
-tendência + sazonalidade):
+## Tradução [empresa] (pass-through → MDR)
+
+O gráfico mede elasticidade-preço da demanda do **consumidor final**, não
+a reação direta do lojista a MDR. MDR entra na leitura via **pass-through**:
+quanto mais elástica a demanda da categoria, menor o repasse viável do
+custo (incl. MDR) ao preço de prateleira, e portanto menor a margem para
+Pricing reajustar MDR sem corroer volume.
 
 | Classificação | Critério | Leitura para MDR (via pass-through) |
 |---|---|---|
-| **tolerante** | `\|β\| < 0,5` | Demanda pouco elástica permite pass-through quase integral — lojista repassa aumento de MDR ao preço com pouca perda de volume; espaço para Pricing avaliar reajuste. |
-| **neutra** | `0,5 ≤ \|β\| ≤ 1,5` | Elasticidade intermediária implica pass-through parcial — sem sinal claro a favor ou contra reajuste de MDR; manter taxa atual e monitorar. |
-| **resistente** | `\|β\| > 1,5` | Demanda muito elástica restringe o pass-through — repasse de MDR ao preço derruba volume rapidamente; recomendação para Pricing manter ou recuar. |
+| **tolerante** | `\|β\| < 0,5` | Demanda pouco elástica → pass-through quase integral; lojista repassa MDR ao preço sem perder volume; espaço para Pricing avaliar reajuste. |
+| **neutra** | `0,5 ≤ \|β\| ≤ 1,5` | Pass-through parcial; sem sinal claro a favor ou contra reajuste de MDR; manter taxa atual e monitorar. |
+| **resistente** | `\|β\| > 1,5` | Pass-through restrito; repasse de MDR derruba volume rapidamente; recomendação para Pricing manter ou recuar. |
 
-A classificação alimenta diretamente a recomendação por lojista produzida
-pela Camada 2 (`classificador/recomendacoes.csv`).
+A classificação é renderizada por lojista em `classificador/recomendacoes.csv`.
 
-## Camada 1 — Econometria
+## Acurácia do classificador
 
-`analise/elasticidade_varejo.ipynb` ajusta, para cada uma das seis categorias
-da PMC ampliada, uma regressão OLS log-log:
-
-```
-ln(volume_t) = α + β · ln(preço_relativo_t) + γ · tendência_t + δ_m · dummies_mensais + ε_t
-```
-
-com três especificações lado a lado por categoria — baseline · com tendência ·
-com tendência + sazonalidade — para evidenciar estabilidade do β. A
-inferência reportada (EP e IC 95%) vem da especificação completa.
-
-**Fontes**: PMC IBGE (SIDRA tabela 8883, base 2022=100) para volume real;
-IPCA IBGE (SIDRA tabela 7060) para preço relativo da categoria contra a
-cesta agregada. Janela: jan/2020 em diante (piso da tabela 7060).
-
-**Saída**: `classificador/elasticidades.json`, validada contra
-`contracts/elasticidades.schema.json`.
-
-## Camada 2 — Classificador + Recomendação de MDR
-
-`classificador/classificador.py` recebe um CSV de lojistas (nome fictício),
-chama **Claude Haiku 4.5** com *forced tool use* (`classify_merchant`,
-schema em `contracts/classifier_tool.schema.json`, `temperature=0`) e
-devolve, para cada lojista, a categoria inferida, a confiança subjetiva
-e a recomendação de MDR derivada do β da categoria via Tradução [empresa].
-Saída em `classificador/recomendacoes.csv` (separador `;`, decimal `,`).
-
-**Acurácia do classificador: 100% em amostra manual de 10 lojistas**
-ground-truthados contra o mapping PMC/IPCA do `research.md` (D4); o
-único caso de baixa confiança (`Perfumaria Aroma Bonito`, 0,30 → `outro`)
-está correto, pois o subgrupo IPCA 61 cobre produtos farmacêuticos e
-óticos, não perfumaria pura.
+**100% em amostra manual de 10 lojistas**, ground-truthados contra o
+mapping PMC/IPCA documentado em `research.md` (D4). O único caso de
+baixa confiança — `Perfumaria Aroma Bonito` (0,30 → `outro`) — está
+correto, pois o subgrupo IPCA 61 cobre produtos farmacêuticos e óticos,
+não perfumaria pura.
 
 ## Custo da camada de IA
 
-Estimativa com tarifa pública de **Claude Haiku 4.5** (entrada
-US$ 1,00 / 1M tokens; saída US$ 5,00 / 1M tokens) e câmbio de
-referência R$ 5,00 / US$:
+Tarifa pública de Claude Haiku 4.5 (entrada US$ 1,00 / 1M tokens; saída
+US$ 5,00 / 1M tokens) e câmbio referência R$ 5,00 / US$:
 
-| Item | Custo |
-|---|---|
-| Batch do classificador (50 lojistas × ~600 tokens E/S) | ≈ **R$ 0,05** |
-| Chamada `explain_drift` por categoria com drift | ≈ **R$ 0,01** |
-| Recorrente mensal (1 batch + ~1 chamada de drift) | ≈ **R$ 0,06 /mês** |
+| Item | Custo estimado | Verificação empírica |
+|---|---|---|
+| Batch do classificador (40 lojistas) | ≈ **R$ 0,05** | Dentro da ordem de grandeza (CI run #26404596601) |
+| `explain_drift` por categoria com drift | ≈ **R$ 0,01** | Não exercido na run de referência (0 drifts) |
+| Recorrente (1 batch + ~1 drift) **/mês** (cadência mensal de projeto) | ≈ **R$ 0,06 /mês** | — |
 
-Ordem de grandeza compatível com o uso operacional do retreino mensal —
-sem custo material para a Camada 3 (Principle II do constitution: toda
-chamada de LLM é *forced tool use* e tem custo previsto e auditado).
+Toda chamada LLM é *forced tool use* (Principle II do constitution):
+output sempre estruturado, validado contra schema, custo previsto e
+auditado — nenhum texto livre, em nenhum lugar do pipeline.
 
-## Camada 3 — Retreino sob demanda + alerta de drift
+## Drift threshold
 
-`.github/workflows/retreina.yml` re-executa as Camadas 1 e 2 e dispara o
-orquestrador `scripts/run_drift_pipeline.py`, que compara o β atual ao
-do snapshot anterior em `historico.json`. Quando `|Δβ / β_prev| > 15%`
-em alguma categoria, faz uma chamada `explain_drift` ao Haiku 4.5
-(forced tool use, schema em `contracts/drift_hypothesis_tool.schema.json`)
-e abre uma issue rotulada `drift` com hipótese estruturada, fatores
-considerados e confiança qualitativa — output sempre estruturado, nunca
-texto livre.
+Alerta dispara quando `|β_atual − β_anterior| / |β_anterior| > 15%` para
+qualquer categoria presente em ambos os snapshots consecutivos. Categorias
+ausentes em um dos lados são silenciosamente ignoradas (graceful handling).
+Quando dispara, o orquestrador chama `explain_drift` no Haiku 4.5 (schema
+em `contracts/drift_hypothesis_tool.schema.json`) para produzir um
+parágrafo único de hipótese (≤ 800 chars, pt-BR), 1–4 fatores
+considerados em enum fechado, e confiança qualitativa (`alta`/`media`/
+`baixa`). Tudo é injetado no template de issue em
+`contracts/drift_issue_body.template.md`.
 
-**Cadência**: o workflow está configurado com `workflow_dispatch` apenas
-— gatilho manual via aba *Actions*. O `cron` mensal (`0 9 1 * *`) está
-implementado e documentado no próprio yaml, mas mantido comentado para
-não consumir crédito Anthropic em um artefato pessoal de estudo.
-Reativar é descomentar duas linhas.
+**Execução de referência** ([run #26404596601](https://github.com/JoseAntonio-LG/elasticidade-preco-varejo/actions/runs/26404596601),
+2026-05-25, ubuntu-latest): wall-clock total **2 min 58 s** (`pip install`
+29 s + Camada 1 86 s + Camada 2 55 s + Camada 3 1 s + commit 4 s);
+**0 issues de drift** abertas (esperado para 2ª execução na mesma janela
+de dados — o detector não dispara em ruído numérico de OLS).
 
-### Execução de referência (CI run em 2026-05-25)
-
-Dispatch manual do workflow em runner `ubuntu-latest` ([run #26404596601](https://github.com/JoseAntonio-LG/elasticidade-preco-varejo/actions/runs/26404596601)):
-
-| Etapa | Wall-clock |
-|---|---:|
-| `pip install` (`requirements.txt` pinado) | 29 s |
-| **Camada 1** — `papermill` do notebook (PMC + IPCA via SIDRA, OLS log-log nas 6 categorias) | 86 s |
-| **Camada 2** — 40 chamadas Haiku 4.5 (`classify_merchant`, forced tool use) | 55 s |
-| **Camada 3** — drift detection + append snapshot | 1 s |
-| **Total** | **2 min 58 s** |
-
-Issues de drift abertas: **0** (a segunda execução contra a mesma janela
-de dados não produz drift contra o snapshot da primeira, conforme
-esperado pela escolha do threshold de 15 p.p.). Custo Haiku: dentro da
-ordem de grandeza estimada em "Custo da camada de IA" acima.
+**Cadência**: `workflow_dispatch` apenas. O `cron` mensal está
+implementado e documentado no próprio yaml, comentado para não consumir
+crédito Anthropic em artefato pessoal de estudo — descomenta duas linhas
+para reativar.
 
 ## Como reproduzir
+
+Setup local uma vez:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-papermill analise/elasticidade_varejo.ipynb analise/_executed.ipynb
+$env:ANTHROPIC_API_KEY = "sk-ant-..."   # ou via arquivo .env
 ```
 
-Wall-clock observado: **~15 s** em máquina local (≪ SC-001 de 2 minutos).
-
-### Reprodução local do retreino (Camada 3)
-
-Se o GitHub Action estiver indisponível, o ciclo mensal completo roda
-localmente em três comandos:
+Pipeline completo (três comandos espelhando o que o GitHub Action roda):
 
 ```powershell
 papermill analise/elasticidade_varejo.ipynb analise/_executed.ipynb
@@ -134,21 +116,23 @@ python classificador/classificador.py
 python -m scripts.run_drift_pipeline
 ```
 
-Para inspecionar drifts sem efeitos colaterais (sem abrir issue, sem
-appendar snapshot), use diretamente o detector puro:
+Para inspecionar drift sem efeitos colaterais (não abre issue, não
+appenda snapshot), invoque o detector puro: `python -m scripts.compare_drift`.
 
-```powershell
-python -m scripts.compare_drift
-```
+Testes: `python -m pytest tests/` (13 testes — parser do classificador
+e fixtures de drift, incl. caso *cold-start*).
 
-## Limitações declaradas
+## Limitações
 
-- A PMC mede volume de vendas do varejo amplo, **não** transações com cartão.
-  É usada como proxy aceitável para a elasticidade-preço da demanda do
-  consumidor final. Essa elasticidade não é idêntica à sensibilidade do
-  lojista a aumento de MDR, mas é o limite superior do pass-through possível
-  — e é nessa qualidade, como insumo de pass-through e não como medida direta
-  de reação a MDR, que ela é traduzida em recomendação acima.
-- Janela limitada a jan/2020 em diante pela cobertura da IPCA 7060. Estender
-  para 2012 exigiria concatenar com a tabela 1419 (encerrada em dez/2019);
-  fora de escopo neste artefato.
+- A PMC mede volume de vendas do varejo amplo, **não** transações com
+  cartão. É usada como proxy aceitável para elasticidade-preço da
+  demanda do consumidor final, que por sua vez é o **limite superior do
+  pass-through possível** — e é nessa qualidade, como insumo de
+  pass-through e não como medida direta de reação a MDR, que ela
+  alimenta as recomendações.
+- Janela limitada a jan/2020 em diante pela cobertura da IPCA 7060.
+  Estender para 2012 exigiria concatenar com a tabela 1419 (encerrada
+  em dez/2019); fora do escopo deste artefato.
+- A elasticidade reportada é **agregada por categoria** (PMC nacional),
+  não por região nem por porte de lojista. Aplicações por filial ou
+  por segmento de TPV exigiriam micro-dados que não são públicos.
