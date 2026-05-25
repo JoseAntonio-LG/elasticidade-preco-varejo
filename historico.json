@@ -2,13 +2,13 @@
   "snapshots": [
     {
       "run_id": "2026-05-25",
-      "generated_at": "2026-05-25T13:39:23Z",
+      "generated_at": "2026-05-25T14:09:41Z",
       "betas": {
-        "alimentacao_bebidas": -0.48224901573519663,
-        "vestuario": -2.130153265669864,
-        "moveis_eletrodomesticos": -1.076855031589223,
+        "alimentacao_bebidas": -0.4822490157351922,
+        "vestuario": -2.1301532656698607,
+        "moveis_eletrodomesticos": -1.0768550315892327,
         "hipermercados_supermercados": -0.4868401267783442,
-        "farmacia": -0.5561663960778123,
+        "farmacia": -0.5561663960778118,
         "combustiveis": -0.1512086122931523
       }
     }

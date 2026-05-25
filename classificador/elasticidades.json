@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-05-25T13:27:58Z",
+  "generated_at": "2026-05-25T14:08:44Z",
   "data_window": {
     "start": "2020-01-01",
     "end": "2026-03-01"
@@ -8,84 +8,84 @@
   "categorias": [
     {
       "categoria": "alimentacao_bebidas",
-      "beta": -0.48224901573519663,
-      "erro_padrao": 0.08346270914815838,
-      "ic_95_lower": -0.649143017415427,
-      "ic_95_upper": -0.31535501405496624,
+      "beta": -0.4822490157351922,
+      "erro_padrao": 0.08346270914815823,
+      "ic_95_lower": -0.6491430174154222,
+      "ic_95_upper": -0.31535501405496214,
       "n": 75,
       "classificacao": "tolerante",
       "especificacoes_comparadas": {
-        "baseline": 0.39754787209916526,
-        "com_tendencia": -0.369408455533323,
-        "com_sazonalidade": -0.48224901573519663
+        "baseline": 0.39754787209915704,
+        "com_tendencia": -0.3694084555333159,
+        "com_sazonalidade": -0.4822490157351922
       }
     },
     {
       "categoria": "vestuario",
-      "beta": -2.130153265669864,
-      "erro_padrao": 0.9001992995266964,
-      "ic_95_lower": -3.9302130161993696,
-      "ic_95_upper": -0.3300935151403581,
+      "beta": -2.1301532656698607,
+      "erro_padrao": 0.9001992995266965,
+      "ic_95_lower": -3.9302130161993665,
+      "ic_95_upper": -0.3300935151403548,
       "n": 75,
       "classificacao": "resistente",
       "especificacoes_comparadas": {
         "baseline": 0.21879438250151417,
-        "com_tendencia": -1.5946204138067879,
-        "com_sazonalidade": -2.130153265669864
+        "com_tendencia": -1.5946204138067817,
+        "com_sazonalidade": -2.1301532656698607
       }
     },
     {
       "categoria": "moveis_eletrodomesticos",
-      "beta": -1.076855031589223,
-      "erro_padrao": 0.38415707088735723,
-      "ic_95_lower": -1.845024570878155,
-      "ic_95_upper": -0.30868549230029074,
+      "beta": -1.0768550315892327,
+      "erro_padrao": 0.3841570708873572,
+      "ic_95_lower": -1.8450245708781647,
+      "ic_95_upper": -0.3086854923003006,
       "n": 75,
       "classificacao": "neutra",
       "especificacoes_comparadas": {
         "baseline": -0.7097395517797942,
         "com_tendencia": -0.8409938824315066,
-        "com_sazonalidade": -1.076855031589223
+        "com_sazonalidade": -1.0768550315892327
       }
     },
     {
       "categoria": "hipermercados_supermercados",
       "beta": -0.4868401267783442,
-      "erro_padrao": 0.08983131735997898,
+      "erro_padrao": 0.089831317359979,
       "ic_95_lower": -0.6664689476425235,
       "ic_95_upper": -0.3072113059141649,
       "n": 75,
       "classificacao": "tolerante",
       "especificacoes_comparadas": {
-        "baseline": 0.4863793850869594,
-        "com_tendencia": -0.3704608849231654,
+        "baseline": 0.4863793850869513,
+        "com_tendencia": -0.3704608849231681,
         "com_sazonalidade": -0.4868401267783442
       }
     },
     {
       "categoria": "farmacia",
-      "beta": -0.5561663960778123,
-      "erro_padrao": 0.178882807354209,
+      "beta": -0.5561663960778118,
+      "erro_padrao": 0.17888280735420917,
       "ic_95_lower": -0.9138646766133947,
-      "ic_95_upper": -0.19846811554222982,
+      "ic_95_upper": -0.19846811554222904,
       "n": 75,
       "classificacao": "neutra",
       "especificacoes_comparadas": {
         "baseline": 1.1348416731918003,
-        "com_tendencia": -0.6310353873549042,
-        "com_sazonalidade": -0.5561663960778123
+        "com_tendencia": -0.6310353873549213,
+        "com_sazonalidade": -0.5561663960778118
       }
     },
     {
       "categoria": "combustiveis",
       "beta": -0.1512086122931523,
-      "erro_padrao": 0.07755763561740148,
-      "ic_95_lower": -0.30629468967015183,
-      "ic_95_upper": 0.0038774650838472036,
+      "erro_padrao": 0.07755763561740145,
+      "ic_95_lower": -0.3062946896701517,
+      "ic_95_upper": 0.003877465083847148,
       "n": 75,
       "classificacao": "tolerante",
       "especificacoes_comparadas": {
-        "baseline": -0.2514428936491671,
+        "baseline": -0.25144289364916517,
         "com_tendencia": -0.1702051150034451,
         "com_sazonalidade": -0.1512086122931523
       }
