@@ -1,0 +1,94 @@
+{
+  "generated_at": "2026-05-25T13:27:58Z",
+  "data_window": {
+    "start": "2020-01-01",
+    "end": "2026-03-01"
+  },
+  "n_observacoes": 450,
+  "categorias": [
+    {
+      "categoria": "alimentacao_bebidas",
+      "beta": -0.48224901573519663,
+      "erro_padrao": 0.08346270914815838,
+      "ic_95_lower": -0.649143017415427,
+      "ic_95_upper": -0.31535501405496624,
+      "n": 75,
+      "classificacao": "tolerante",
+      "especificacoes_comparadas": {
+        "baseline": 0.39754787209916526,
+        "com_tendencia": -0.369408455533323,
+        "com_sazonalidade": -0.48224901573519663
+      }
+    },
+    {
+      "categoria": "vestuario",
+      "beta": -2.130153265669864,
+      "erro_padrao": 0.9001992995266964,
+      "ic_95_lower": -3.9302130161993696,
+      "ic_95_upper": -0.3300935151403581,
+      "n": 75,
+      "classificacao": "resistente",
+      "especificacoes_comparadas": {
+        "baseline": 0.21879438250151417,
+        "com_tendencia": -1.5946204138067879,
+        "com_sazonalidade": -2.130153265669864
+      }
+    },
+    {
+      "categoria": "moveis_eletrodomesticos",
+      "beta": -1.076855031589223,
+      "erro_padrao": 0.38415707088735723,
+      "ic_95_lower": -1.845024570878155,
+      "ic_95_upper": -0.30868549230029074,
+      "n": 75,
+      "classificacao": "neutra",
+      "especificacoes_comparadas": {
+        "baseline": -0.7097395517797942,
+        "com_tendencia": -0.8409938824315066,
+        "com_sazonalidade": -1.076855031589223
+      }
+    },
+    {
+      "categoria": "hipermercados_supermercados",
+      "beta": -0.4868401267783442,
+      "erro_padrao": 0.08983131735997898,
+      "ic_95_lower": -0.6664689476425235,
+      "ic_95_upper": -0.3072113059141649,
+      "n": 75,
+      "classificacao": "tolerante",
+      "especificacoes_comparadas": {
+        "baseline": 0.4863793850869594,
+        "com_tendencia": -0.3704608849231654,
+        "com_sazonalidade": -0.4868401267783442
+      }
+    },
+    {
+      "categoria": "farmacia",
+      "beta": -0.5561663960778123,
+      "erro_padrao": 0.178882807354209,
+      "ic_95_lower": -0.9138646766133947,
+      "ic_95_upper": -0.19846811554222982,
+      "n": 75,
+      "classificacao": "neutra",
+      "especificacoes_comparadas": {
+        "baseline": 1.1348416731918003,
+        "com_tendencia": -0.6310353873549042,
+        "com_sazonalidade": -0.5561663960778123
+      }
+    },
+    {
+      "categoria": "combustiveis",
+      "beta": -0.1512086122931523,
+      "erro_padrao": 0.07755763561740148,
+      "ic_95_lower": -0.30629468967015183,
+      "ic_95_upper": 0.0038774650838472036,
+      "n": 75,
+      "classificacao": "tolerante",
+      "especificacoes_comparadas": {
+        "baseline": -0.2514428936491671,
+        "com_tendencia": -0.1702051150034451,
+        "com_sazonalidade": -0.1512086122931523
+      }
+    }
+  ]
+}

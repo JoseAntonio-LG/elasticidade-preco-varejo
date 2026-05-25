@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/recomendacoes.schema.json",
+  "title": "RecommendationRow",
+  "description": "One row of classificador/recomendacoes.csv (the CSV's column contract).",
+  "type": "object",
+  "required": [
+    "id",
+    "nome",
+    "categoria_inferida",
+    "confianca",
+    "justificativa_curta",
+    "recomendacao_mdr"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id":   { "type": "integer", "minimum": 1 },
+    "nome": { "type": "string", "minLength": 1 },
+    "categoria_inferida": {
+      "type": "string",
+      "enum": [
+        "alimentacao_bebidas",
+        "vestuario",
+        "moveis_eletrodomesticos",
+        "hipermercados_supermercados",
+        "farmacia",
+        "combustiveis",
+        "outro"
+      ]
+    },
+    "confianca":           { "type": "number", "minimum": 0, "maximum": 1 },
+    "justificativa_curta": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "beta": {
+      "description": "Empty when categoria_inferida == 'outro'.",
+      "type": ["number", "null"]
+    },
+    "classificacao_categoria": {
+      "description": "Empty when categoria_inferida == 'outro'.",
+      "type": ["string", "null"],
+      "enum": ["tolerante", "neutra", "resistente", null]
+    },
+    "recomendacao_mdr": { "type": "string", "minLength": 1 }
+  },
+  "allOf": [
+    {
+      "if":   { "properties": { "categoria_inferida": { "const": "outro" } } },
+      "then": {
+        "properties": {
+          "beta":                     { "type": "null" },
+          "classificacao_categoria":  { "type": "null" }
+        }
+      }
+    }
+  ]
+}

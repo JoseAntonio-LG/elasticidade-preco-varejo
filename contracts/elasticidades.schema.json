@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/elasticidades.schema.json",
+  "title": "ElasticityResult",
+  "description": "Output of Camada 1; input to Camada 2 and Camada 3.",
+  "type": "object",
+  "required": ["generated_at", "data_window", "n_observacoes", "categorias"],
+  "additionalProperties": false,
+  "properties": {
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "data_window": {
+      "type": "object",
+      "required": ["start", "end"],
+      "additionalProperties": false,
+      "properties": {
+        "start": { "type": "string", "format": "date" },
+        "end":   { "type": "string", "format": "date" }
+      }
+    },
+    "n_observacoes": {
+      "type": "integer",
+      "minimum": 60
+    },
+    "categorias": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "object",
+        "required": [
+          "categoria",
+          "beta",
+          "erro_padrao",
+          "ic_95_lower",
+          "ic_95_upper",
+          "n",
+          "classificacao",
+          "especificacoes_comparadas"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "categoria": {
+            "type": "string",
+            "enum": [
+              "alimentacao_bebidas",
+              "vestuario",
+              "moveis_eletrodomesticos",
+              "hipermercados_supermercados",
+              "farmacia",
+              "combustiveis"
+            ]
+          },
+          "beta":           { "type": "number" },
+          "erro_padrao":    { "type": "number", "exclusiveMinimum": 0 },
+          "ic_95_lower":    { "type": "number" },
+          "ic_95_upper":    { "type": "number" },
+          "n":              { "type": "integer", "minimum": 60 },
+          "classificacao": {
+            "type": "string",
+            "enum": ["tolerante", "neutra", "resistente"]
+          },
+          "especificacoes_comparadas": {
+            "type": "object",
+            "required": ["baseline", "com_tendencia", "com_sazonalidade"],
+            "additionalProperties": false,
+            "properties": {
+              "baseline":          { "type": "number" },
+              "com_tendencia":     { "type": "number" },
+              "com_sazonalidade":  { "type": "number" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

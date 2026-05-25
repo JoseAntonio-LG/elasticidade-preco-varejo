@@ -1,0 +1,38 @@
+# Secrets — NEVER commit. Constitution Principle IV.
+.env
+.env.*
+!.env.example
+
+# Python runtime
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+
+# Notebooks
+.ipynb_checkpoints/
+*.ipynb_checkpoints/
+analise/_executed.ipynb
+
+# Spec Kit + briefing scaffolding — internal only; do not ship to the public interview artefact
+.specify/
+.claude/
+Fontes/
+specs/
+playwright-mcp/
+.playwright-mcp/
+
+# Test runner cache
+.pytest_cache/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp

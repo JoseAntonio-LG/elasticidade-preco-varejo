@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/classifier_tool.schema.json",
+  "title": "ClassifyMerchantTool",
+  "description": "Anthropic tool-use schema for the Camada 2 classifier. Bound to the tool name 'classify_merchant' with tool_choice forced.",
+  "type": "object",
+  "x_anthropic_tool": {
+    "name": "classify_merchant",
+    "description": "Classify a Brazilian merchant by its commercial name into one of the six PMC retail categories analysed in Camada 1.",
+    "tool_choice_required": true
+  },
+  "required": ["categoria", "confianca", "justificativa_curta"],
+  "additionalProperties": false,
+  "properties": {
+    "categoria": {
+      "type": "string",
+      "enum": [
+        "alimentacao_bebidas",
+        "vestuario",
+        "moveis_eletrodomesticos",
+        "hipermercados_supermercados",
+        "farmacia",
+        "combustiveis",
+        "outro"
+      ],
+      "description": "Categoria inferida. Use 'outro' quando o nome não permitir inferência confiável; nunca chute."
+    },
+    "confianca": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Confiança subjetiva do modelo na classificação, entre 0 e 1."
+    },
+    "justificativa_curta": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "description": "Frase curta em pt-BR justificando a inferência (e.g., 'Padaria do bairro: alimentação no domicílio')."
+    }
+  }
+}

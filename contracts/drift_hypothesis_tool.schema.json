@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/drift_hypothesis_tool.schema.json",
+  "title": "ExplainDriftTool",
+  "description": "Anthropic tool-use schema for the Camada 3 drift-hypothesis call. Bound to the tool name 'explain_drift' with tool_choice forced. Required to keep every LLM call under structured output (constitution Principle II).",
+  "type": "object",
+  "x_anthropic_tool": {
+    "name": "explain_drift",
+    "description": "Generate a hypothesis explaining why the price elasticity of a Brazilian retail category changed materially (|Δβ/β_prev| > 15%) between two consecutive monthly snapshots.",
+    "tool_choice_required": true
+  },
+  "required": ["hipotese", "fatores_considerados", "confianca_qualitativa"],
+  "additionalProperties": false,
+  "properties": {
+    "hipotese": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 800,
+      "description": "Parágrafo único em pt-BR (até 800 caracteres) com a hipótese de causa da variação observada. Sem listas, sem markdown, sem emojis."
+    },
+    "fatores_considerados": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "description": "Famílias de causa consideradas na hipótese, em ordem decrescente de relevância.",
+      "items": {
+        "type": "string",
+        "enum": [
+          "sazonalidade",
+          "evento_economico",
+          "mudanca_estrutural",
+          "outlier_dado",
+          "regulacao",
+          "concorrencia",
+          "outro"
+        ]
+      }
+    },
+    "confianca_qualitativa": {
+      "type": "string",
+      "enum": ["alta", "media", "baixa"],
+      "description": "Confiança qualitativa do modelo na hipótese, considerando que se trata de uma narrativa especulativa e não de uma análise causal."
+    }
+  }
+}
