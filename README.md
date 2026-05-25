@@ -95,6 +95,23 @@ implementado e documentado no próprio yaml, mas mantido comentado para
 não consumir crédito Anthropic em um artefato pessoal de estudo.
 Reativar é descomentar duas linhas.
 
+### Execução de referência (CI run em 2026-05-25)
+
+Dispatch manual do workflow em runner `ubuntu-latest` ([run #26404596601](https://github.com/JoseAntonio-LG/elasticidade-preco-varejo/actions/runs/26404596601)):
+
+| Etapa | Wall-clock |
+|---|---:|
+| `pip install` (`requirements.txt` pinado) | 29 s |
+| **Camada 1** — `papermill` do notebook (PMC + IPCA via SIDRA, OLS log-log nas 6 categorias) | 86 s |
+| **Camada 2** — 40 chamadas Haiku 4.5 (`classify_merchant`, forced tool use) | 55 s |
+| **Camada 3** — drift detection + append snapshot | 1 s |
+| **Total** | **2 min 58 s** |
+
+Issues de drift abertas: **0** (a segunda execução contra a mesma janela
+de dados não produz drift contra o snapshot da primeira, conforme
+esperado pela escolha do threshold de 15 p.p.). Custo Haiku: dentro da
+ordem de grandeza estimada em "Custo da camada de IA" acima.
+
 ## Como reproduzir
 
 ```powershell
