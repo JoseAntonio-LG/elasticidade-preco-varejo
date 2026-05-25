@@ -43,11 +43,11 @@ quanto mais elástica a demanda da categoria, menor o repasse viável do
 custo (incl. MDR) ao preço de prateleira, e portanto menor a margem para
 Pricing reajustar MDR sem corroer volume.
 
-| Classificação | Critério | Leitura para MDR (via pass-through) |
-|---|---|---|
-| **tolerante** | `|β| < 0,5` | Demanda pouco elástica → pass-through quase integral; lojista repassa MDR ao preço sem perder volume; espaço para Pricing avaliar reajuste. |
-| **neutra** | `0,5 ≤ |β| ≤ 1,5` | Pass-through parcial; sem sinal claro a favor ou contra reajuste de MDR; manter taxa atual e monitorar. |
-| **resistente** | `|β| > 1,5` | Pass-through restrito; repasse de MDR derruba volume rapidamente; recomendação para Pricing manter ou recuar. |
+  | Classificação | Critério | Leitura para MDR (via pass-through) |
+  |---|---|---|
+  | **tolerante** | `\|β\| < 0,5` | Demanda pouco elástica → pass-through quase integral; lojista repassa MDR ao preço sem perder volume; espaço para Pricing avaliar reajuste. |
+  | **neutra** | `0,5 ≤ \|β\| ≤ 1,5` | Pass-through parcial; sem sinal claro a favor ou contra reajuste de MDR; manter taxa atual e monitorar. |
+  | **resistente** | `\|β\| > 1,5` | Pass-through restrito; repasse de MDR derruba volume rapidamente; recomendação para Pricing manter ou recuar. |
 
 A classificação é renderizada por lojista em `classificador/recomendacoes.csv`.
 
@@ -85,12 +85,6 @@ parágrafo único de hipótese (≤ 800 chars, pt-BR), 1–4 fatores
 considerados em enum fechado, e confiança qualitativa (`alta`/`media`/
 `baixa`). Tudo é injetado no template de issue em
 `contracts/drift_issue_body.template.md`.
-
-**Execução de referência** ([run #26404596601](https://github.com/JoseAntonio-LG/elasticidade-preco-varejo/actions/runs/26404596601),
-2026-05-25, ubuntu-latest): wall-clock total **2 min 58 s** (`pip install`
-29 s + Camada 1 86 s + Camada 2 55 s + Camada 3 1 s + commit 4 s);
-**0 issues de drift** abertas (esperado para 2ª execução na mesma janela
-de dados — o detector não dispara em ruído numérico de OLS).
 
 **Cadência**: `workflow_dispatch` apenas. O `cron` mensal está
 implementado e documentado no próprio yaml, comentado para não consumir
