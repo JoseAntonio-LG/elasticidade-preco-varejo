@@ -21,6 +21,7 @@ analise/_executed.ipynb
 # Spec Kit + briefing scaffolding — internal only; do not ship to the public interview artefact
 .specify/
 .claude/
+CLAUDE.md
 Fontes/
 specs/
 playwright-mcp/
